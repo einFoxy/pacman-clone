@@ -2,6 +2,7 @@
 #define _LOGIC_
 
 typedef enum {
+    NO_DIR = 0,
     UP_DIR,
     DOWN_DIR,
     LEFT_DIR,
