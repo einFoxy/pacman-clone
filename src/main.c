@@ -1,6 +1,7 @@
 #include <stdlib.h>
 #include <time.h>
 #include <locale.h>
+#include <string.h>
 
 #define NCURSES_WIDECHAR 1
 #include <ncursesw/ncurses.h>
@@ -53,13 +54,11 @@ int main(){
     draw_map(game_win,map);
     
     clock_t t_now = clock();
-    clock_t t_last_pac_move = 0, t_last_redraw = 0, t_last_input_sampe = 0,
-            t_last_pac_animation = 0;
+    clock_t t_last_pac_move = 0, t_last_redraw = 0, t_last_input_sampe = 0;
     bool game_running = true;
-    DIR pac_dir;
-    wchar_t input = 0;
+    DIR pac_dir = NO_DIR;
     int dot_count = 0;
-    while((input = getch()) == ERR); //wait for user input
+    while(handl_player_input(&pac_dir, &game_running)); //wait for user input
 
     while(game_running){
         t_now = clock();
@@ -94,16 +93,35 @@ int main(){
     //}
 
     //draw_map(game_win, map);
-    getch();
+
+//            ╔═══════════════╦═════════╦═══════╗\n"
+//        L"║                ║         ║       ║\n"
+
+
+
 
 cleanup: 
     echo();
     curs_set(VISIBLE);
     delwin(game_win);
     endwin();
+
+
+
     //dispaly simple win/lose message
-    if(dot_count == DOT_COUNT) printf("you won (you colleced all dots)");
-    else printf("you lost");
+    const wchar_t *win_msg = L"╔═════════════════════════════════╗\n"
+                             L"║ you won (you colleced all dots) ║\n"
+                             L"╚═════════════════════════════════╝\n";
+    const wchar_t *lose_msg = L"╔══════════╗\n"
+                              L"║ you lost ║\n"
+                              L"╚══════════╝\n";
+
+    //check if user has won 
+    const wchar_t *output_msg = lose_msg;
+    if(dot_count == DOT_COUNT) output_msg = win_msg;
+    if (printf("%ls", output_msg) < 0) {
+        perror("printf");
+    }
 
     return ret_val;
 }
