@@ -35,6 +35,7 @@ static const Keybind keybinds[] = {
     { ARROW_DOWN_KEY , ACTION_MOVE_RIGHT },
 
     { ESC_KEY, ACTION_QUIT },
+    { L'q', ACTION_QUIT },
 };
 
 

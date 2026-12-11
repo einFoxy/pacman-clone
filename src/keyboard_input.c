@@ -33,7 +33,7 @@ int handl_player_input(DIR *pacdir, bool *is_running){
                 case ACTION_QUIT:
                     *is_running = 0;
                     break;
-                default: //key with no keymap pressed
+                default: //key valid key pressed
                     return 0;
             }
             break;
