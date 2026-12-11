@@ -81,71 +81,83 @@ int move_entity_abs(Map * map, Koordinate *current_pos, const Koordinate new_pos
 }
 
 int move_pacman(Map *map, Koordinate *pos, const DIR dir){
-
-    wchar_t _symb;
-    Koordinate delta = {.x=0, .y=0};
-    static Koordinate last_delta = {.x=0, .y=0};
+    static wchar_t _symb = symb.pacman.right;
     static bool closed_mouth = 0; 
+    Koordinate new_delta = {.x=0, .y=0};
+    static Koordinate current_delta = {.x=0, .y=0};
+
     switch(dir){
+        case NO_DIR:
+            new_delta.x =0;
+            new_delta.y =0;
+            break;
         case UP_DIR:
             _symb=symb.pacman.up;
-            delta.y -=1;
+            new_delta.y -=1;
             break;
         case DOWN_DIR:
             _symb=symb.pacman.down;
-            delta.y +=1;
+            new_delta.y +=1;
             break;
         case LEFT_DIR:
             _symb=symb.pacman.left;
-            delta.x -=2;
+            new_delta.x -=2;
             break;
         case RIGHT_DIR:
             _symb=symb.pacman.right;
-            delta.x +=2;
+            new_delta.x +=2;
             break;
         default: 
             return -1;
             break;
     }
-    if(closed_mouth) _symb= symb.pacman.closed;
-    closed_mouth = !closed_mouth;
 
+
+
+    //check if new location is a walking space
+    if(LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L' '){
+        //not changing delta before applying it 
+        current_delta = new_delta;
+    }
+    //if new location is impossible check if old location is walkable
+    else if(LOCATION(map->arena, pos->y + current_delta.y, pos->x + current_delta.x) != L' '){
+            //new and old locations are not walkalbe --> stop pacman
+            current_delta.y = 0;
+            current_delta.x = 0;
+    }
+
+    closed_mouth = !closed_mouth;
+    if(closed_mouth){
+        _symb= symb.pacman.closed;
+    }
+    else if(current_delta.y < 0){
+        _symb=symb.pacman.up;
+    }
+    else if(current_delta.y > 0){
+        _symb=symb.pacman.down;
+    }
+    else if(current_delta.x < 0){
+        _symb=symb.pacman.left;
+    }
+    else if(current_delta.x > 0){
+        _symb=symb.pacman.right;
+    }
+    //else keep old symble as default
+    //animate mouth
 
     //if pacnam is on teleporter
     {
-        Koordinate new_pos = pacpos;
-        if (LOCATION(map->arena, pos->y + delta.y, pos->x + delta.x) == L'◀'){
-            new_pos.x = 0 + 2; //tp packamn to the right of the telepoter
-            return move_entity_abs(map, pos, new_pos, _symb);
+        Koordinate tp_pos = pacpos;
+        if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'◀'){
+            tp_pos.x = 0 + 2; //tp packamn to the right of the telepoter
+            return move_entity_abs(map, pos, tp_pos, _symb);
         }
-        if (LOCATION(map->arena, pos->y + delta.y, pos->x + delta.x) == L'▶'){
-            new_pos.x = XMAX - 4; //tp packamn to the left of the telepoter
-            return move_entity_abs(map, pos, new_pos, _symb);
+        if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'▶'){
+            tp_pos.x = XMAX - 4; //tp packamn to the left of the telepoter
+            return move_entity_abs(map, pos, tp_pos, _symb);
         } 
     }
-
-    //check if new location is a walking space
-    if(LOCATION(map->arena, pos->y + delta.y, pos->x + delta.x) == L' '){
-        //not changing delta before applying it 
-
-        // check if we have a new delta, if yes update the last delat value
-        if((last_delta.y != delta.y) && (last_delta.x != delta.x)){
-            last_delta = delta;
-        }
-
-    }
-    else { //invalide move
-
-        //check if last input is even valid, if yes we keep the old direction
-        if(LOCATION(map->arena, pos->y + last_delta.y, pos->x + last_delta.x) != L' '){ 
-            delta = last_delta;
-        }
-        //if old and now direcotion are not possilbe set delat to 0
-        delta.y = 0;
-        delta.x = 0;
-    }
-
-    return move_entity_rel(map, pos, delta, _symb);
+    return move_entity_rel(map, pos, current_delta, _symb);
 }
 
 
