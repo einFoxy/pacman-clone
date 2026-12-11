@@ -32,19 +32,37 @@ int main(){
     //terminate if the terminal is to small
     int sy, sx; //window xy sizes
     getmaxyx(stdscr, sy, sx);
-    if(sy < (YMAX + 10) || sx < (XMAX + 10)){ //+10 to also accord for some padding and ui elements beside the map
+    if(sy < (YMAX + 2) || sx < (XMAX + 2)){ //+5 to also accord for some padding and ui elements beside the map
         clear();
         addwstr(
                 L"The current Window is to small, \n"
                 L"please recise it and start the game again"
                );
         refresh();
-        getch();
+        while(getch() == ERR);
         ret_val = -1;
         goto cleanup;
     }
+    WINDOW *game_win = newwin(YMAX, XMAX, sy/2 - YMAX/2, sx/2 - XMAX/2);
 
-    WINDOW * game_win = newwin(YMAX, XMAX, sy/2 - YMAX/2, sx/2 - XMAX/2);
+    //check if terminal supports color
+    if (has_colors() == FALSE) {
+        clear();
+        addwstr(L"Your terminal does not support color\n");
+        refresh();
+        while(getch() == ERR);
+        ret_val = -1;
+        goto cleanup;
+    }
+    //init colors
+    start_color();
+    init_pair(PACMAN_COLOR,     COLOR_YELLOW,   COLOR_BLACK);
+    init_pair(BLINKY_GOST_COLOR, COLOR_RED,     COLOR_BLACK);
+    init_pair(PINKY_GOST_COLOR,  COLOR_MAGENTA, COLOR_BLACK);
+    init_pair(INKY_GOST_COLOR,   COLOR_CYAN,    COLOR_BLACK);
+    init_pair(CLYDE_GOST_COLOR,  COLOR_GREEN,   COLOR_BLACK);
+              
+    wattron(game_win, COLOR_PAIR(PACMAN_COLOR));
 
     //draw map once and wait for user to press a button
     for(int i = 0; i < 4; i++){
@@ -77,36 +95,18 @@ int main(){
         }
 
         if(IS_UPDATE_TIME(t_now, t_last_redraw, DRAW_MAP_RATE)){
+
             draw_map(game_win,map);
             t_last_redraw = t_now;
         }
 
     }
-    //draw_pacman(map.entity, pacpos);
-
-    //draw_map(game_win,map);
-    //move_pacman(&map, &pacpos, LEFT);
-    //if(move_pacman(&map, &pacpos, LEFT) != 0)
-    //{
-    //    ret_val = -2;
-    //    goto cleanup;
-    //}
-
-    //draw_map(game_win, map);
-
-//            ╔═══════════════╦═════════╦═══════╗\n"
-//        L"║                ║         ║       ║\n"
-
-
-
 
 cleanup: 
     echo();
     curs_set(VISIBLE);
     delwin(game_win);
     endwin();
-
-
 
     //dispaly simple win/lose message
     const wchar_t *win_msg = L"╔═════════════════════════════════╗\n"
@@ -122,7 +122,6 @@ cleanup:
     if (printf("%ls", output_msg) < 0) {
         perror("printf");
     }
-
     return ret_val;
 }
 

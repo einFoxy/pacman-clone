@@ -23,6 +23,7 @@ const Symboles symb = {
         .eatable = L'ᗢ',
     },
     .powerup = L'⚡',
+
 };
 
 void draw_char(wchar_t * map, Koordinate pos, wchar_t symb){
@@ -37,6 +38,11 @@ void clear_dot(Map *map, Koordinate pos, int *dot_counter){
     if(LOCATION(map->item, pos.y, pos.x) == L'·'){
         (*dot_counter)++;
         reset_koordinate(map->item, pos);
+    }
+    else if(LOCATION(map->item, pos.y, pos.x) == L'●'){
+        (*dot_counter)++;
+        reset_koordinate(map->item, pos);
+        //powerup collecd -> start it
     }
 }
 

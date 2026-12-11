@@ -8,13 +8,19 @@
 #define INVISIBLE 0
 #define VISIBLE 1
 
+//color at index 0 is reserved and may not be used
+#define PACMAN_COLOR      1
+#define BLINKY_GOST_COLOR 2
+#define PINKY_GOST_COLOR  3
+#define INKY_GOST_COLOR   4
+#define CLYDE_GOST_COLOR  5
+
 typedef struct{
     wchar_t closed;
     wchar_t up;
     wchar_t down;
     wchar_t left;
     wchar_t right;
-
 }Pacman_Symble;
 
 typedef struct{
