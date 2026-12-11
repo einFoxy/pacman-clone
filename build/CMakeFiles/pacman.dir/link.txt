@@ -1,1 +1,0 @@
-/usr/bin/cc CMakeFiles/pacman.dir/src/console.c.o CMakeFiles/pacman.dir/src/draw.c.o CMakeFiles/pacman.dir/src/keyboard_input.c.o CMakeFiles/pacman.dir/src/logic.c.o CMakeFiles/pacman.dir/src/main.c.o CMakeFiles/pacman.dir/src/map.c.o -o pacman  -lncursesw -ltinfo 

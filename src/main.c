@@ -75,8 +75,7 @@ int main(){
             t_last_pac_move = t_now;
             
             if(dot_count == DOT_COUNT) game_running = 0;
-        4
-        
+        }
 
         if(IS_UPDATE_TIME(t_now, t_last_redraw, DRAW_MAP_RATE)){
             draw_map(game_win,map);
@@ -102,6 +101,10 @@ cleanup:
     curs_set(VISIBLE);
     delwin(game_win);
     endwin();
+    //dispaly simple win/lose message
+    if(dot_count == DOT_COUNT) printf("you won (you colleced all dots)");
+    else printf("you lost");
+
     return ret_val;
 }
 

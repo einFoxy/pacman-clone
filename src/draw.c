@@ -129,10 +129,12 @@ int move_pacman(Map *map, Koordinate *pos, const DIR dir){
         //not changing delta before applying it 
 
         // check if we have a new delta, if yes update the last delat value
-        if((last_delta.y != delta.y) && (last_delta.x != delta.x))
+        if((last_delta.y != delta.y) && (last_delta.x != delta.x)){
             last_delta = delta;
+        }
 
-    } else { //invalide move
+    }
+    else { //invalide move
 
         //check if last input is even valid, if yes we keep the old direction
         if(LOCATION(map->arena, pos->y + last_delta.y, pos->x + last_delta.x) != L' '){ 

@@ -1,3 +1,0 @@
-/home/matthias/pacman-clone/build/CMakeFiles/pacman.dir
-/home/matthias/pacman-clone/build/CMakeFiles/edit_cache.dir
-/home/matthias/pacman-clone/build/CMakeFiles/rebuild_cache.dir
