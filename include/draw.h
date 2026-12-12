@@ -14,6 +14,8 @@
 #define PINKY_GOST_COLOR  3
 #define INKY_GOST_COLOR   4
 #define CLYDE_GOST_COLOR  5
+#define MAP_COLOR         6
+#define ITEM_COLOR        7
 
 typedef struct{
     wchar_t closed;
@@ -34,20 +36,29 @@ typedef struct {
     wchar_t powerup;
 }Symboles;
 
+static constexpr Symboles c_symbl = {
+    .pacman = {
+        .closed = L'⭘',
+        .up = L'ᗢ',
+        .down = L'ᗣ',
+        .left = L'ᗤ',
+        .right = L'ᗧ',
+    },
+    .gost = {
+        //.normal = L'ᗩ',
+        //.eatable = L'ᗨ',
+        .normal = L'󰊠',
+        .eatable = L'ᗢ',
+    },
+    .powerup = L'⚡',
 
-extern const Symboles symb;
-//print the emtpy game map at the start
-void draw_map(WINDOW * win, const Map map);
+};
 
-void reset_koordinate(wchar_t * map, Koordinate pos);
 
-void draw_pacman(wchar_t * map, Koordinate pos);
+//print the emtpy game map 
+void draw_map(WINDOW * win, const Map *map, const Entity *pacman, const Entity gosts[4]);
 
-void draw_gost(wchar_t * map, Koordinate pos, bool powerup);
-
-int move_entity(Map * map, Koordinate *pos, const Koordinate delta, const wchar_t _char);
-
-int move_pacman(Map *map, Koordinate *pos, const DIR dir);
+int move_pacman(Map *map, Entity *pacman, const DIR dir);
 
 void clear_dot(Map *map, Koordinate pos, int *dot_counter);
 #endif //_SYMBOLES_

@@ -8,4 +8,5 @@ typedef enum {
     LEFT_DIR,
     RIGHT_DIR
 }DIR;
+
 #endif //_LOGIC_

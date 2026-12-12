@@ -44,39 +44,20 @@ Map map = {
         L"  · · ·   · · · ·   · · · ·   · · ·  \n"
         L"                                     \n"
     },
-    .entity = {
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-        L"                                     \n"
-    }
 };
 
 //Koordinaten
-Koordinate pacpos = {
-    .x=18,
-    .y=15
+Entity pacman_entity = {
+    .pos.x=18,
+    .pos.y=15,
+    .color=PACMAN_COLOR,
+    .symbl=c_symbl.pacman.right,
 };
-Koordinate gostpos[GOSTCOUNT] = {
-    {.x=14, .y=9},
-    {.x=16, .y=9},
-    {.x=20, .y=9},
-    {.x=22,.y=9}
+Entity gosts_entity[GOST_COUNT] = {
+    {.pos.x=14, .pos.y=9, .color=BLINKY_GOST_COLOR, .symbl=c_symbl.gost.normal},
+    {.pos.x=16, .pos.y=9, .color=PINKY_GOST_COLOR,  .symbl=c_symbl.gost.normal},
+    {.pos.x=20, .pos.y=9, .color=INKY_GOST_COLOR,   .symbl=c_symbl.gost.normal},
+    {.pos.x=22, .pos.y=9, .color=CLYDE_GOST_COLOR,  .symbl=c_symbl.gost.normal},
 };
 
 

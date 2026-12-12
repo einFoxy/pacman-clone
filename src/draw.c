@@ -5,35 +5,15 @@
 #define NCURSES_WIDECHAR 1
 #include <ncursesw/ncurses.h>
 
-const static Koordinate tp_left_pos = {0,9};
-const static Koordinate tp_right_pos = {XMAX-1, 9};
-
-const Symboles symb = {
-    .pacman = {
-        .closed = L'⭘',
-        .up = L'ᗢ',
-        .down = L'ᗣ',
-        .left = L'ᗤ',
-        .right = L'ᗧ',
-    },
-    .gost = {
-        //.normal = L'ᗩ',
-        //.eatable = L'ᗨ',
-        .normal = L'ᗣ',
-        .eatable = L'ᗢ',
-    },
-    .powerup = L'⚡',
-
-};
-
-void draw_char(wchar_t * map, Koordinate pos, wchar_t symb){
+void draw_char(wchar_t * map, Koordinate pos, wchar_t symbl){
     wchar_t * _char = &(map[pos.y*XMAX + pos.x]);
-    *_char = symb;
+    *_char = symbl;
 }
 
 void reset_koordinate(wchar_t * map, Koordinate pos){
     draw_char(map, pos, L' ');
 }
+
 void clear_dot(Map *map, Koordinate pos, int *dot_counter){
     if(LOCATION(map->item, pos.y, pos.x) == L'·'){
         (*dot_counter)++;
@@ -46,51 +26,73 @@ void clear_dot(Map *map, Koordinate pos, int *dot_counter){
     }
 }
 
-void draw_pacman(wchar_t * map, Koordinate pos){
-    draw_char(map, pos, symb.pacman.right);
-}
+void draw_map(WINDOW * win, const Map *map, const Entity *pacman, const Entity gosts[4]){
+    werase(win);  // clear previous frame
+                  
+    int i = 0; //conter of all items in mase
+    int n = 0; //conut of items to print
+    bool printing_wall = true;
+    while(i < YMAX * XMAX){
+        if(printing_wall){
+            //coppy arena zone
+            if(map->arena[i] == L' '){
+                if(n > 0) { 
+                    wattron(win, COLOR_PAIR(MAP_COLOR));
+                    waddnwstr(win,&map->arena[i-n], n);
+                    wattroff(win, COLOR_PAIR(MAP_COLOR));
+                }
+                n = 0;
+                printing_wall = false;
+            }
+            else{
+                i++; n++;
+            }
+        }
+        else
+        {
+            //for the void in arena fill with the item map
+            if(map->arena[i] != L' '){
+                if(n > 0) {
+                    wattron(win, COLOR_PAIR(ITEM_COLOR));
+                    waddnwstr(win,&map->item[i-n], n);
+                    wattroff(win, COLOR_PAIR(ITEM_COLOR));
+                }
+                n = 0;
+                printing_wall = true;
+            }
+            else{
+                i++; n++;
+            }
+        }
+    }
+    //print the last of the charakters
+    wattron(win, COLOR_PAIR(MAP_COLOR));
+    waddnwstr(win,&map->arena[i-n], n);
+    wattroff(win, COLOR_PAIR(MAP_COLOR));
 
-void draw_gost(wchar_t * map, Koordinate pos, bool powerup){
-    draw_char(map, pos, symb.gost.normal);
-}
-void draw_map(WINDOW * win, const Map map){
-    wchar_t fusedmap[YMAX * XMAX];
 
-    for(int i = 0; i < YMAX * XMAX; i++){
-        if(map.entity[i] != L' ')
-            fusedmap[i] = map.entity[i];
-        else if(map.item[i] != L' ')
-            fusedmap[i] = map.item[i];
-        else 
-            fusedmap[i] = map.arena[i];
+    //add entitiys
+    //render pacman
+    wattron(win, COLOR_PAIR(pacman->color));
+    mvwaddnwstr(win, pacman->pos.y, pacman->pos.x, &pacman->symbl, 1);
+    wattroff(win, COLOR_PAIR(pacman->color));
+
+   //render gosts
+    for(int i = 0; i < GOST_COUNT; i++){
+        wattron(win, COLOR_PAIR(gosts[i].color));
+         mvwaddnwstr(win, gosts[i].pos.y, gosts[i].pos.x, &gosts[i].symbl, 1);
+        wattroff(win, COLOR_PAIR(gosts[i].color));
     }
 
-    werase(win);  // clear previous frame
-    waddnwstr(win,fusedmap, XMAX*YMAX);
     wrefresh(win);
 }
 
-int move_entity_rel(Map * map, Koordinate *current_pos, const Koordinate delta, const wchar_t _char){
-    reset_koordinate(map->entity, *current_pos);
-    current_pos->x += delta.x;
-    current_pos->y += delta.y;
-    draw_char(map->entity, *current_pos, _char);
-    return 0;
-}
-
-int move_entity_abs(Map * map, Koordinate *current_pos, const Koordinate new_pos, const wchar_t _char){
-    reset_koordinate(map->entity, *current_pos);
-    current_pos->x = new_pos.x;
-    current_pos->y = new_pos.y;
-    draw_char(map->entity, *current_pos, _char);
-    return 0;
-}
-
-int move_pacman(Map *map, Koordinate *pos, const DIR dir){
-    static wchar_t _symb = symb.pacman.right;
+int move_pacman(Map *map, Entity *pacman, const DIR dir){
     static bool closed_mouth = 0; 
     Koordinate new_delta = {.x=0, .y=0};
     static Koordinate current_delta = {.x=0, .y=0};
+    wchar_t *_symbl = &(pacman->symbl);
+    Koordinate *pos = &(pacman->pos);
 
     switch(dir){
         case NO_DIR:
@@ -98,27 +100,21 @@ int move_pacman(Map *map, Koordinate *pos, const DIR dir){
             new_delta.y =0;
             break;
         case UP_DIR:
-            _symb=symb.pacman.up;
             new_delta.y -=1;
             break;
         case DOWN_DIR:
-            _symb=symb.pacman.down;
             new_delta.y +=1;
             break;
         case LEFT_DIR:
-            _symb=symb.pacman.left;
             new_delta.x -=2;
             break;
         case RIGHT_DIR:
-            _symb=symb.pacman.right;
             new_delta.x +=2;
             break;
         default: 
             return -1;
             break;
     }
-
-
 
     //check if new location is a walking space
     if(LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L' '){
@@ -134,36 +130,35 @@ int move_pacman(Map *map, Koordinate *pos, const DIR dir){
 
     closed_mouth = !closed_mouth;
     if(closed_mouth){
-        _symb= symb.pacman.closed;
+        *_symbl=c_symbl.pacman.closed;
     }
     else if(current_delta.y < 0){
-        _symb=symb.pacman.up;
+        *_symbl=c_symbl.pacman.up;
     }
     else if(current_delta.y > 0){
-        _symb=symb.pacman.down;
+        *_symbl=c_symbl.pacman.down;
     }
     else if(current_delta.x < 0){
-        _symb=symb.pacman.left;
+        *_symbl=c_symbl.pacman.left;
     }
     else if(current_delta.x > 0){
-        _symb=symb.pacman.right;
+        *_symbl=c_symbl.pacman.right;
     }
     //else keep old symble as default
     //animate mouth
 
     //if pacnam is on teleporter
-    {
-        Koordinate tp_pos = pacpos;
-        if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'◀'){
-            tp_pos.x = 0 + 2; //tp packamn to the right of the telepoter
-            return move_entity_abs(map, pos, tp_pos, _symb);
-        }
-        if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'▶'){
-            tp_pos.x = XMAX - 4; //tp packamn to the left of the telepoter
-            return move_entity_abs(map, pos, tp_pos, _symb);
-        } 
+    if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'◀'){
+        pos->x = 0 + 2; //tp packamn to the left of the telepoter
+            return 0;
     }
-    return move_entity_rel(map, pos, current_delta, _symb);
+    if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'▶'){
+        pos->x = XMAX - 4; //tp packamn to the right of the telepoter
+        return 0;
+    } 
+    pos->x += current_delta.x; 
+    pos->y += current_delta.y; 
+    return 0;
 }
 
 
