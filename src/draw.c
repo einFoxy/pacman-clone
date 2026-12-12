@@ -120,13 +120,24 @@ int move_pacman(Map *map, Entity *pacman, const DIR dir){
     if(LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L' '){
         //not changing delta before applying it 
         current_delta = new_delta;
+        pos->x += current_delta.x; 
+        pos->y += current_delta.y; 
     }
+    else if(LOCATION(map->arena, pos->y + current_delta.y, pos->x + current_delta.x) == L' '){
+        //new and old locations are not walkalbe --> stop pacman
+        pos->x += current_delta.x; 
+        pos->y += current_delta.y; 
+    }
+    //if pacnam is on teleporter
+    else if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'◀'){
+        pos->x = 0 + 2; //tp packamn to the left of the telepoter
+        return 0;
+    }
+    else if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'▶'){
+        pos->x = XMAX - 4; //tp packamn to the right of the telepoter
+        return 0;
+    } 
     //if new location is impossible check if old location is walkable
-    else if(LOCATION(map->arena, pos->y + current_delta.y, pos->x + current_delta.x) != L' '){
-            //new and old locations are not walkalbe --> stop pacman
-            current_delta.y = 0;
-            current_delta.x = 0;
-    }
 
     closed_mouth = !closed_mouth;
     if(closed_mouth){
@@ -141,23 +152,10 @@ int move_pacman(Map *map, Entity *pacman, const DIR dir){
     else if(current_delta.x < 0){
         *_symbl=c_symbl.pacman.left;
     }
-    else if(current_delta.x > 0){
+    else{ //if(current_delta.x > 0){ //use it as a defualt
         *_symbl=c_symbl.pacman.right;
     }
-    //else keep old symble as default
-    //animate mouth
 
-    //if pacnam is on teleporter
-    if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'◀'){
-        pos->x = 0 + 2; //tp packamn to the left of the telepoter
-            return 0;
-    }
-    if (LOCATION(map->arena, pos->y + new_delta.y, pos->x + new_delta.x) == L'▶'){
-        pos->x = XMAX - 4; //tp packamn to the right of the telepoter
-        return 0;
-    } 
-    pos->x += current_delta.x; 
-    pos->y += current_delta.y; 
     return 0;
 }
 
