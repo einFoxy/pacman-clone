@@ -14,13 +14,15 @@ void reset_koordinate(wchar_t * map, Koordinate pos){
     draw_char(map, pos, L' ');
 }
 
-void clear_dot(Map *map, Koordinate pos, int *dot_counter){
+void clear_dot(Map *map, Koordinate pos, int *dot_counter, int *score){
     if(LOCATION(map->item, pos.y, pos.x) == L'·'){
         (*dot_counter)++;
+        *score +=10;
         reset_koordinate(map->item, pos);
     }
     else if(LOCATION(map->item, pos.y, pos.x) == L'●'){
         (*dot_counter)++;
+        *score +=50;
         reset_koordinate(map->item, pos);
         //powerup collecd -> start it
     }
@@ -160,4 +162,13 @@ int move_pacman(Map *map, Entity *pacman, const DIR dir){
 }
 
 
+void draw_scores(WINDOW * win, int score){
+    wchar_t buf[15] = {0};
+    swprintf(buf, sizeof(buf) / sizeof(buf[0]), L"score%9d", score);
 
+    werase(win);  // clear previous frame
+    wattron(win, COLOR_PAIR(ITEM_COLOR));
+    waddnwstr(win, buf, 15);
+    wattroff(win, COLOR_PAIR(ITEM_COLOR));
+    wrefresh(win);
+}

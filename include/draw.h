@@ -57,8 +57,10 @@ static constexpr Symboles c_symbl = {
 
 //print the emtpy game map 
 void draw_map(WINDOW * win, const Map *map, const Entity *pacman, const Entity gosts[4]);
+void draw_scores(WINDOW * win, int score);
 
 int move_pacman(Map *map, Entity *pacman, const DIR dir);
 
-void clear_dot(Map *map, Koordinate pos, int *dot_counter);
+void clear_dot(Map *map, Koordinate pos, int *dot_counter, int *score);
+
 #endif //_SYMBOLES_

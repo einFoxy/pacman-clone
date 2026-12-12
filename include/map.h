@@ -7,7 +7,7 @@
 #define YMAX 19
 #define XMAX 38
 #define GOST_COUNT 4
-#define DOT_COUNT (174)
+#define DOT_COUNT (173)
 
 #define LOCATION(map, y, x) (map[(y) * XMAX + (x) ])
 #undef Entity

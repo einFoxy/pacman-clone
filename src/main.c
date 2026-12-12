@@ -31,7 +31,7 @@ int main(){
     //terminate if the terminal is to small
     int sy, sx; //window xy sizes
     getmaxyx(stdscr, sy, sx);
-    if(sy < (YMAX + 2) || sx < (XMAX + 2)){ //+5 to also accord for some padding and ui elements beside the map
+    if(sy < (YMAX + 5) || sx < (XMAX + 2)){ //+5 to also accord for some padding and ui elements beside the map
         clear();
         addwstr(
                 L"The current Window is to small, \n"
@@ -52,6 +52,7 @@ int main(){
         ret_val = -1;
         goto cleanup;
     }
+    WINDOW *score_win = newwin(1, 15, sy/2 - YMAX/2 -1, sx/2 + XMAX/2 - 15);
     WINDOW *game_win = newwin(YMAX, XMAX, sy/2 - YMAX/2, sx/2 - XMAX/2);
     //init colors
     start_color();
@@ -72,6 +73,7 @@ int main(){
     bool game_running = true;
     DIR pac_dir = NO_DIR;
     int dot_count = 0;
+    int game_score = 0;
     while(handl_player_input(&pac_dir, &game_running)); //wait for user input
 
     while(game_running){
@@ -84,7 +86,7 @@ int main(){
         
         if(IS_UPDATE_TIME(t_now, t_last_pac_move, MOVE_PACMAN_DELAY)){
             move_pacman(&map, &pacman_entity, pac_dir);
-            clear_dot(&map, pacman_entity.pos, &dot_count);
+            clear_dot(&map, pacman_entity.pos, &dot_count, &game_score);
             t_last_pac_move = t_now;
             
             if(dot_count == DOT_COUNT) game_running = 0;
@@ -92,6 +94,7 @@ int main(){
 
         if(IS_UPDATE_TIME(t_now, t_last_redraw, DRAW_MAP_RATE)){
             draw_map(game_win, &map, &pacman_entity, gosts_entity);
+            draw_scores(score_win, game_score);
             t_last_redraw = t_now;
         }
 
